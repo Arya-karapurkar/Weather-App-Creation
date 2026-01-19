@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather App</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #74ebd5, #acb6e5);
+    }
+
+    .weather-app {
+      background: #fff;
+      padding: 25px;
+      width: 320px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    h1 {
+      margin-bottom: 15px;
+      font-size: 24px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      background: #4a6cf7;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #3a5ae0;
+    }
+
+    .result {
+      margin-top: 20px;
+      display: none;
+    }
+
+    .temp {
+      font-size: 36px;
+      font-weight: bold;
+    }
+
+    .desc {
+      margin: 5px 0;
+      text-transform: capitalize;
+    }
+
+    .error {
+      color: red;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="weather-app">
+    <h1>Weather App</h1>
+    <input type="text" id="cityInput" placeholder="Enter city name" />
+    <button onclick="getWeather()">Get Weather</button>
+
+    <div class="result" id="result">
+      <h2 id="cityName"></h2>
+      <div class="temp" id="temperature"></div>
+      <div class="desc" id="description"></div>
+      <div id="humidity"></div>
+    </div>
+
+    <div class="error" id="error"></div>
+  </div>
+
+  <script>
+    const apiKey = "25ac3882fdf4d3128c13693050b48742"; // example
+ // OpenWeather API key
+
+    function getWeather() {
+      const city = document.getElementById("cityInput").value;
+      const result = document.getElementById("result");
+      const error = document.getElementById("error");
+
+      if (city === "") {
+        error.textContent = "Please enter a city name";
+        result.style.display = "none";
+        return;
+      }
+
+      fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apiKey}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.cod !== 200) {
+            error.textContent = "City not found";
+            result.style.display = "none";
+            return;
+          }
+
+          error.textContent = "";
+          result.style.display = "block";
+
+          document.getElementById("cityName").textContent = data.name;
+          document.getElementById("temperature").textContent = `${Math.round(data.main.temp)}°C`;
+          document.getElementById("description").textContent = data.weather[0].description;
+          document.getElementById("humidity").textContent = `Humidity: ${data.main.humidity}%`;
+        })
+        .catch(() => {
+          error.textContent = "Something went wrong";
+          result.style.display = "none";
+        });
+    }
+  </script>
+
+</body>
+</html>
